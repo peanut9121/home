@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub 連線逾時</title>
+  <style>
+    :root{
+      --bgColor-default:#f6f8fa;
+      --bgColor-muted:#ffffff;
+      --fgColor-default:#1f2328;
+      --fgColor-muted:#656d76;
+      --fgColor-white:#f0f6fc;
+      --borderColor-default:#d0d7de;
+      --borderColor-muted:#d8dee4;
+      --accent:#0969da;
+      --accent-hover:#0860ca;
+      --danger:#cf222e;
+      --success:#1a7f37;
+      --header:#24292f;
+      --shadow:0 8px 24px rgba(140,149,159,0.2);
+      --radius:12px;
+    }
+
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Helvetica Neue",Arial,sans-serif;
+      background:var(--bgColor-default);
+      color:var(--fgColor-default);
+      min-height:100vh;
+    }
+
+    .topbar{
+      height:64px;
+      background:var(--header);
+      color:var(--fgColor-white);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 24px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:600;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+
+    .brand-logo{
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:#fff;
+      color:#24292f;
+      display:grid;
+      place-items:center;
+      font-weight:700;
+      font-size:18px;
+    }
+
+    .topbar-right{
+      font-size:14px;
+      color:#c9d1d9;
+    }
+
+    .page{
+      min-height:calc(100vh - 64px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px 16px;
+    }
+
+    .card{
+      width:100%;
+      max-width:720px;
+      background:var(--bgColor-muted);
+      border:1px solid var(--borderColor-default);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .card-header{
+      padding:20px 24px;
+      border-bottom:1px solid var(--borderColor-muted);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      background:linear-gradient(180deg,#ffffff 0%,#f6f8fa 100%);
+    }
+
+    .header-left{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .status-icon{
+      width:48px;
+      height:48px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:#fff1f0;
+      border:1px solid #ffd8d3;
+      color:var(--danger);
+      font-size:22px;
+      font-weight:700;
+      flex-shrink:0;
+    }
+
+    .header-text h1{
+      margin:0;
+      font-size:24px;
+      line-height:1.25;
+    }
+
+    .header-text p{
+      margin:6px 0 0;
+      color:var(--fgColor-muted);
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .badge{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:600;
+      border:1px solid #ffd8d3;
+      background:#fff1f0;
+      color:var(--danger);
+      white-space:nowrap;
+    }
+
+    .card-body{
+      padding:24px;
+    }
+
+    .message{
+      margin:0 0 20px;
+      font-size:16px;
+      line-height:1.7;
+    }
+
+    .details{
+      background:#f6f8fa;
+      border:1px solid var(--borderColor-muted);
+      border-radius:10px;
+      padding:16px;
+      margin-bottom:20px;
+    }
+
+    .detail-row{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      padding:8px 0;
+      border-bottom:1px solid #eaeef2;
+      font-size:14px;
+    }
+
+    .detail-row:last-child{
+      border-bottom:none;
+    }
+
+    .detail-label{
+      color:var(--fgColor-muted);
+      min-width:120px;
+    }
+
+    .detail-value{
+      text-align:right;
+      word-break:break-word;
+    }
+
+    .progress-wrap{
+      margin:20px 0 8px;
+    }
+
+    .progress-label{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:14px;
+      color:var(--fgColor-muted);
+      margin-bottom:8px;
+    }
+
+    .progress{
+      width:100%;
+      height:10px;
+      background:#eaeef2;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid #d8dee4;
+    }
+
+    .progress-bar{
+      width:0%;
+      height:100%;
+      background:linear-gradient(90deg,var(--accent),#54aeff);
+      transition:width .25s linear;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:24px;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid var(--borderColor-default);
+      background:#f6f8fa;
+      color:var(--fgColor-default);
+      border-radius:8px;
+      padding:10px 16px;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+
+    .btn:hover{
+      background:#eef1f4;
+    }
+
+    .btn-primary{
+      background:var(--accent);
+      color:#fff;
+      border-color:rgba(0,0,0,0.05);
+    }
+
+    .btn-primary:hover{
+      background:var(--accent-hover);
+    }
+
+    .footer-note{
+      margin-top:18px;
+      font-size:13px;
+      color:var(--fgColor-muted);
+      line-height:1.6;
+    }
+
+    .status-line{
+      margin-top:14px;
+      font-size:14px;
+      font-weight:600;
+    }
+
+    .status-line.waiting{
+      color:var(--danger);
+    }
+
+    .status-line.success{
+      color:var(--success);
+    }
+
+    @media (max-width:640px){
+      .topbar{
+        padding:0 16px;
+      }
+
+      .card-header,
+      .card-body{
+        padding:18px;
+      }
+
+      .card-header{
+        align-items:flex-start;
+        flex-direction:column;
+      }
+
+      .detail-row{
+        flex-direction:column;
+        gap:4px;
+      }
+
+      .detail-value{
+        text-align:left;
+      }
+
+      .header-text h1{
+        font-size:21px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">⌂</div>
+      <span>GitHub</span>
+    </div>
+    <div class="topbar-right">Repository service</div>
+  </header>
+
+  <main class="page">
+    <section class="card">
+      <div class="card-header">
+        <div class="header-left">
+          <div class="status-icon">!</div>
+          <div class="header-text">
+            <h1>連線逾時</h1>
+            <p>We couldn’t load this page because the connection to GitHub timed out.</p>
+          </div>
+        </div>
+        <div class="badge">Timeout</div>
+      </div>
+
+      <div class="card-body">
+        <p class="message">
+          目前無法連線到 GitHub 伺服器，請稍後再試，或檢查你的網路狀態。
+          這不是你按太快造成的，至少這次不是。
+        </p>
+
+        <div class="details">
+          <div class="detail-row">
+            <div class="detail-label">Request ID</div>
+            <div class="detail-value" id="requestId">GH-TIMEOUT-8F3A21</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Server</div>
+            <div class="detail-value">github.com</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Status</div>
+            <div class="detail-value">Connection timed out after 10 seconds</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Timestamp</div>
+            <div class="detail-value" id="timestamp"></div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>自動重試倒數</span>
+            <span id="countdownText">5 秒</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="status-line waiting" id="statusText">等待重新連線...</div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="retryBtn">Retry</button>
+          <button class="btn" id="homeBtn">Go to homepage</button>
+        </div>
+
+        <p class="footer-note">
+          若問題持續發生，請稍後再試，或前往 GitHub Status 查看服務狀態。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const retryBtn = document.getElementById("retryBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const statusText = document.getElementById("statusText");
+    const countdownText = document.getElementById("countdownText");
+    const progressBar = document.getElementById("progressBar");
+    const timestamp = document.getElementById("timestamp");
+    const requestId = document.getElementById("requestId");
+
+    let totalSeconds = 5;
+    let currentSeconds = totalSeconds;
+    let timer = null;
+
+    function updateTimestamp() {
+      const now = new Date();
+      timestamp.textContent = now.toLocaleString("zh-TW", {
+        year:"numeric",
+        month:"2-digit",
+        day:"2-digit",
+        hour:"2-digit",
+        minute:"2-digit",
+        second:"2-digit"
+      });
+    }
+
+    function generateRequestId() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let id = "GH-TIMEOUT-";
+      for (let i = 0; i < 6; i++) {
+        id += chars[Math.floor(Math.random() * chars.length)];
+      }
+      requestId.textContent = id;
+    }
+
+    function setWaitingState() {
+      statusText.textContent = "等待重新連線...";
+      statusText.className = "status-line waiting";
+    }
+
+    function setSuccessState() {
+      statusText.textContent = "重新連線成功，正在嘗試載入頁面...";
+      statusText.className = "status-line success";
+    }
+
+    function startCountdown() {
+      clearInterval(timer);
+      currentSeconds = totalSeconds;
+      setWaitingState();
+      updateProgress();
+
+      timer = setInterval(() => {
+        currentSeconds--;
+        updateProgress();
+
+        if (currentSeconds <= 0) {
+          clearInterval(timer);
+          retryConnection();
+        }
+      }, 1000);
+    }
+
+    function updateProgress() {
+      countdownText.textContent = `${currentSeconds} 秒`;
+      const percent = ((totalSeconds - currentSeconds) / totalSeconds) * 100;
+      progressBar.style.width = percent + "%";
+    }
+
+    function retryConnection() {
+      setSuccessState();
+
+      setTimeout(() => {
+        const success = Math.random() > 0.45;
+
+        if (success) {
+          statusText.textContent = "頁面已恢復連線。這次伺服器總算願意上班了。";
+          statusText.className = "status-line success";
+          countdownText.textContent = "完成";
+          progressBar.style.width = "100%";
+        } else {
+          updateTimestamp();
+          generateRequestId();
+          setWaitingState();
+          startCountdown();
+        }
+      }, 1200);
+    }
+
+    retryBtn.addEventListener("click", () => {
+      clearInterval(timer);
+      countdownText.textContent = "重新嘗試中...";
+      progressBar.style.width = "100%";
+      retryConnection();
+    });
+
+    homeBtn.addEventListener("click", () => {
+      window.location.href = "https://github.com/";
+    });
+
+    updateTimestamp();
+    generateRequestId();
+    startCountdown();
+  </script>
+</body>
+</html>
